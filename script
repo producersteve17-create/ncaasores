@@ -1,0 +1,32 @@
+async function loadScores() {
+  try {
+    const response = await fetch("https://laraiyeo.github.io/ncaa/ncaaf/live.html");
+    const text = await response.text();
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, "text/html");
+
+    const rows = doc.querySelectorAll("tr");
+    let tickerText = "";
+
+    rows.forEach(row => {
+      const cols = row.querySelectorAll("td");
+      if (cols.length >= 4) {
+        const away = cols[0].innerText.trim();
+        const awayScore = cols[1].innerText.trim();
+        const home = cols[2].innerText.trim();
+        const homeScore = cols[3].innerText.trim();
+        tickerText += `<span>${away} ${awayScore} - ${homeScore} ${home}</span>`;
+      }
+    });
+
+    document.getElementById("scoreTicker").innerHTML =
+      tickerText || "No live games right now";
+  } catch (err) {
+    document.getElementById("scoreTicker").innerText = "Error loading scores";
+    console.error(err);
+  }
+}
+
+loadScores();
+setInterval(loadScores, 60000); // refresh every 60s
